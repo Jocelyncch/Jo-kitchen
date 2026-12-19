@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jo 的私人厨房">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f7f1e6">
+<title>Jo 的私人厨房</title>
+<style>
+  :root{
+    --cream:#f7f1e6; --cream2:#fffaf0; --khaki:#d8c3a5; --khaki-dark:#b89b72;
+    --grey:#8d8a83; --ink:#4a4238; --accent:#c97b5a; --accent2:#7a9e7e;
+    --line:#e6dccb; --shadow:0 6px 18px rgba(120,100,70,.12);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;}
+  body{padding-bottom:78px;font-size:15px;line-height:1.5}
+  h1,h2,h3{margin:0;font-weight:600}
+  button{font-family:inherit;cursor:pointer}
+  .app{max-width:720px;margin:0 auto;padding:0 14px}
+  header.top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--cream) 80%,rgba(247,241,230,0));
+    padding:14px 0 8px;display:flex;align-items:center;justify-content:space-between}
+  .brand{font-size:20px;font-weight:700;letter-spacing:.5px}
+  .brand small{font-size:11px;color:var(--grey);font-weight:400;display:block}
+  .pill{background:var(--cream2);border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-size:12px;color:var(--grey)}
+  /* 底部导航 */
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,250,240,.96);
+    backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:space-around;
+    padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  nav.bottom button{background:none;border:none;color:var(--grey);font-size:11px;display:flex;
+    flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:12px}
+  nav.bottom button .ico{font-size:19px;line-height:1}
+  nav.bottom button.active{color:var(--accent);font-weight:600}
+  /* 卡片 */
+  .card{background:var(--cream2);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px;margin:12px 0}
+  .section-title{display:flex;align-items:center;gap:6px;font-size:16px;margin:18px 0 8px;font-weight:700}
+  .section-title .emo{font-size:17px}
+  .muted{color:var(--grey);font-size:12.5px}
+  .chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:5px 11px;font-size:12.5px;margin:3px 4px 3px 0;color:var(--ink)}
+  .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .chip.green.on{background:var(--accent2);border-color:var(--accent2)}
+  .btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:9px 14px;
+    font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.green{background:var(--accent2)}
+  .btn.small{padding:6px 10px;font-size:12px;border-radius:10px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:12px;padding:9px 11px;outline:none;width:100%}
+  input:focus,textarea:focus{border-color:var(--khaki-dark)}
+  /* 菜谱网格 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .recipe{background:var(--cream2);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:var(--shadow);cursor:pointer;position:relative}
+  .recipe img{width:100%;height:96px;object-fit:cover;display:block;background:var(--khaki)}
+  .recipe .body{padding:8px 9px 10px}
+  .recipe .name{font-size:13.5px;font-weight:600;line-height:1.3}
+  .recipe .meta{font-size:11px;color:var(--grey);margin-top:4px;display:flex;gap:6px;flex-wrap:wrap}
+  .recipe .fav{position:absolute;top:6px;right:6px;background:rgba(255,255,255,.9);border:none;
+    border-radius:50%;width:26px;height:26px;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .badge{position:absolute;top:6px;left:6px;background:var(--accent);color:#fff;font-size:10px;
+    padding:2px 6px;border-radius:8px}
+  /* 弹窗 */
+  .overlay{position:fixed;inset:0;background:rgba(60,50,40,.45);z-index:50;display:none;
+    align-items:flex-end;justify-content:center}
+  .overlay.show{display:flex}
+  .sheet{background:var(--cream2);width:100%;max-width:720px;max-height:88vh;overflow:auto;
+    border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));position:relative}
+  .sheet .close{position:sticky;top:0;float:right;background:#fff;border:1px solid var(--line);
+    border-radius:50%;width:30px;height:30px;font-size:15px}
+  .sheet img.hero{width:100%;height:150px;object-fit:cover;border-radius:14px;background:var(--khaki)}
+  .tabs{display:flex;gap:6px;margin:10px 0}
+  .tabs button{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px;
+    font-size:13px;color:var(--grey)}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  /* 周计划 */
+  .week{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .day{min-width:118px;background:var(--cream2);border:1px solid var(--line);border-radius:14px;
+    padding:9px;box-shadow:var(--shadow)}
+  .day h4{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .slot{min-height:52px;border:1px dashed var(--khaki);border-radius:10px;padding:5px;font-size:12px;
+    display:flex;flex-direction:column;gap:4px;margin-bottom:5px;background:#fff8ee}
+  .slot.dragover{border-color:var(--accent);background:#fdf0e6}
+  .slot .item{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 6px;
+    font-size:11.5px;cursor:grab;display:flex;justify-content:space-between;gap:4px}
+  .slot .item button{background:none;border:none;color:var(--grey);font-size:11px;padding:0 2px}
+  .out{background:#e9efe9;border-color:var(--accent2);color:var(--accent2);font-size:11px;text-align:center}
+  /* 清单 */
+  .list-item{display:flex;align-items:center;gap:9px;padding:9px 4px;border-bottom:1px dashed var(--line)}
+  .list-item:last-child{border-bottom:none}
+  .list-item .nm{flex:1;font-size:13.5px}
+  .list-item.done .nm{text-decoration:line-through;color:var(--grey)}
+  .qty{font-size:11.5px;color:var(--grey);background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:2px 6px}
+  .empty{text-align:center;color:var(--grey);font-size:13px;padding:22px 10px}
+  .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);
+    color:#fff;font-size:12.5px;padding:8px 14px;border-radius:999px;z-index:80;opacity:0;
+    transition:.25s;pointer-events:none}
+  .toast.show{opacity:1}
+  .segment{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .segment button{flex:1;background:none;border:none;padding:8px;font-size:12.5px;color:var(--grey)}
+  .segment button.on{background:var(--khaki);color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">🍳 Jo 的私人厨房<small>暖暖地做饭，好好地吃饭</small></div>
+    <div class="pill" id="todayPill">📅 今天</div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="bottom" id="nav">
+  <button data-tab="home" class="active"><span class="ico">🍽️</span>今天吃什么</button>
+  <button data-tab="search"><span class="ico">🔍</span>发现</button>
+  <button data-tab="plan"><span class="ico">🗓️</span>计划</button>
+  <button data-tab="shop"><span class="ico">🛒</span>采购</button>
+  <button data-tab="pantry"><span class="ico">🧺</span>食材</button>
+  <button data-tab="me"><span class="ico">🧑‍🍳</span>我的</button>
+</nav>
+
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据层 ================= */
+const LS = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)) }
+};
+
+// 内置演示菜谱（中文为主，含英文别名；照片来自 Unsplash）
+const RECIPES = [
+  {id:'r1', name:'番茄炒蛋', en:'Tomato Scrambled Eggs', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60',
+   time:10, prep:5, cook:5, method:'炒', serves:2,
+   ingredients:[{name:'番茄', qty:2, unit:'个'},{name:'鸡蛋', qty:3, unit:'个'},{name:'盐', qty:2, unit:'g'},{name:'糖', qty:5, unit:'g'},{name:'食用油', qty:10, unit:'ml'}],
+   steps:['番茄切块，鸡蛋打散加少许盐。','热油炒蛋至凝固盛出。','炒番茄出汁，加糖和盐，倒回鸡蛋翻炒均匀即可。']},
+  {id:'r2', name:'青椒肉丝', en:'Pepper Pork Stir-fry', cuisine:'猪肉', img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=60',
+   time:20, prep:10, cook:10, method:'炒', serves:2,
+   ingredients:[{name:'猪里脊', qty:200, unit:'g'},{name:'青椒', qty:2, unit:'个'},{name:'蒜', qty:2, unit:'瓣'},{name:'生抽', qty:10, unit:'ml'},{name:'淀粉', qty:5, unit:'g'}],
+   steps:['里脊切丝，加生抽淀粉腌10分钟。','青椒切丝，蒜切片。','热油滑炒肉丝变色盛出，炒香蒜和青椒，回锅肉丝调味。']},
+  {id:'r3', name:'清蒸鲈鱼', en:'Steamed Sea Bass', cuisine:'鱼肉', img:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=400&q=60',
+   time:25, prep:10, cook:15, method:'蒸', serves:2,
+   ingredients:[{name:'鲈鱼', qty:1, unit:'条'},{name:'姜', qty:5, unit:'片'},{name:'葱', qty:2, unit:'根'},{name:'蒸鱼豉油', qty:15, unit:'ml'}],
+   steps:['鱼处理干净划刀，铺姜葱。','水开上锅蒸10-12分钟。','倒掉汁水，淋豉油，热油激香葱丝。']},
+  {id:'r4', name:'蒜蓉青菜', en:'Garlic Greens', cuisine:'青菜', img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=60',
+   time:8, prep:3, cook:5, method:'炒', serves:2,
+   ingredients:[{name:'青菜', qty:300, unit:'g'},{name:'蒜', qty:3, unit:'瓣'},{name:'盐', qty:2, unit:'g'},{name:'食用油', qty:8, unit:'ml'}],
+   steps:['青菜洗净沥干，蒜切末。','热油爆香蒜末，下青菜大火快炒。','加盐调味即可出锅。']},
+  {id:'r5', name:'麻婆豆腐', en:'Mapo Tofu', cuisine:'豆腐', img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=60',
+   time:20, prep:5, cook:15, method:'烧', serves:2,
+   ingredients:[{name:'豆腐', qty:1, unit:'盒'},{name:'肉末', qty:80, unit:'g'},{name:'豆瓣酱', qty:15, unit:'g'},{name:'蒜', qty:2, unit:'瓣'},{name:'花椒粉', qty:2, unit:'g'}],
+   steps:['豆腐切块焯水。','炒肉末加豆瓣酱蒜末，加水烧开。','下豆腐小火煮5分钟，勾芡撒花椒粉。']},
+  {id:'r6', name:'冬瓜排骨汤', en:'Winter Melon Rib Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60',
+   time:60, prep:10, cook:50, method:'炖', serves:3,
+   ingredients:[{name:'排骨', qty:400, unit:'g'},{name:'冬瓜', qty:400, unit:'g'},{name:'姜', qty:3, unit:'片'},{name:'盐', qty:3, unit:'g'}],
+   steps:['排骨焯水去沫。','加姜片炖40分钟。','下冬瓜再炖15分钟，加盐调味。']},
+  {id:'r7', name:'可乐鸡翅', en:'Cola Chicken Wings', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1600891964092-4316c288032e?w=400&q=60',
+   time:30, prep:10, cook:20, method:'烧', serves:2,
+   ingredients:[{name:'鸡翅', qty:8, unit:'个'},{name:'可乐', qty:200, unit:'ml'},{name:'姜', qty:3, unit:'片'},{name:'生抽', qty:10, unit:'ml'}],
+   steps:['鸡翅划刀焯水。','热锅煎至两面金黄，加可乐姜片生抽。','大火烧开转小火收汁。']},
+  {id:'r8', name:'凉拌黄瓜', en:'Smashed Cucumber', cuisine:'青菜', img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=60',
+   time:8, prep:8, cook:0, method:'拌', serves:2,
+   ingredients:[{name:'黄瓜', qty:2, unit:'根'},{name:'蒜', qty:2, unit:'瓣'},{name:'醋', qty:10, unit:'ml'},{name:'生抽', qty:8, unit:'ml'}],
+   steps:['黄瓜拍碎切段。','加蒜末醋生抽拌匀。','冷藏10分钟更爽口。']},
+  {id:'r9', name:'鸡蛋羹', en:'Steamed Egg Custard', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400&q=60',
+   time:15, prep:5, cook:10, method:'蒸', serves:1,
+   ingredients:[{name:'鸡蛋', qty:2, unit:'个'},{name:'温水', qty:150, unit:'ml'},{name:'盐', qty:1, unit:'g'}],
+   steps:['鸡蛋打散加温水和盐过筛。','盖保鲜膜蒸10分钟。','淋少许生抽香油。']},
+  {id:'r10', name:'土豆炖牛肉', en:'Beef Potato Stew', cuisine:'猪肉', img:'https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=400&q=60',
+   time:80, prep:15, cook:65, method:'炖', serves:3,
+   ingredients:[{name:'牛肉', qty:400, unit:'g'},{name:'土豆', qty:2, unit:'个'},{name:'胡萝卜', qty:1, unit:'根'},{name:'姜', qty:3, unit:'片'}],
+   steps:['牛肉焯水。','炒香姜片下牛肉，加水炖50分钟。','加土豆胡萝卜再炖15分钟调味。']},
+  {id:'r11', name:'紫菜蛋花汤', en:'Seaweed Egg Drop Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?w=400&q=60',
+   time:10, prep:3, cook:7, method:'煮', serves:2,
+   ingredients:[{name:'紫菜', qty:5, unit:'g'},{name:'鸡蛋', qty:1, unit:'个'},{name:'葱', qty:1, unit:'根'},{name:'盐', qty:2, unit:'g'}],
+   steps:['水开下紫菜。','淋入蛋液成蛋花。','加盐葱花即可。']},
+  {id:'r12', name:'红烧茄子', en:'Braised Eggplant', cuisine:'青菜', img:'https://images.unsplash.com/photo-1615937657715-bc7b4b7962c1?w=400&q=60',
+   time:25, prep:10, cook:15, method:'烧', serves:2,
+   ingredients:[{name:'茄子', qty:2, unit:'根'},{name:'蒜', qty:3, unit:'瓣'},{name:'生抽', qty:10, unit:'ml'},{name:'糖', qty:5, unit:'g'}],
+   steps:['茄子切块盐腌出水。','煎软盛出。','炒香蒜末调汁回锅烧入味。']},
+  {id:'r13', name:'白灼虾', en:'Boiled Shrimp', cuisine:'鱼肉', img:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=400&q=60',
+   time:12, prep:5, cook:7, method:'煮', serves:2,
+   ingredients:[{name:'虾', qty:300, unit:'g'},{name:'姜', qty:3, unit:'片'},{name:'葱', qty:2, unit:'根'},{name:'生抽', qty:10, unit:'ml'}],
+   steps:['水加姜葱烧开。','下虾煮2-3分钟变红。','捞出配生抽蘸食。']},
+  {id:'r14', name:'香菇滑鸡', en:'Mushroom Chicken', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=400&q=60',
+   time:25, prep:10, cook:15, method:'蒸', serves:2,
+   ingredients:[{name:'鸡腿肉', qty:300, unit:'g'},{name:'香菇', qty:4, unit:'朵'},{name:'姜', qty:3, unit:'片'},{name:'生抽', qty:10, unit:'ml'}],
+   steps:['鸡肉切块加生抽姜腌10分钟。','香菇切片铺上。','上锅蒸15分钟。']},
+  {id:'r15', name:'酸辣土豆丝', en:'Hot Sour Potato', cuisine:'青菜', img:'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=400&q=60',
+   time:15, prep:8, cook:7, method:'炒', serves:2,
+   ingredients:[{name:'土豆', qty:2, unit:'个'},{name:'干辣椒', qty:2, unit:'个'},{name:'醋', qty:10, unit:'ml'},{name:'蒜', qty:2, unit:'瓣'}],
+   steps:['土豆切丝泡水。','热油爆香辣椒蒜。','下土豆丝快炒加醋盐。']},
+  {id:'r16', name:'番茄牛腩汤', en:'Tomato Beef Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60',
+   time:90, prep:15, cook:75, method:'炖', serves:3,
+   ingredients:[{name:'牛腩', qty:400, unit:'g'},{name:'番茄', qty:3, unit:'个'},{name:'姜', qty:3, unit:'片'},{name:'盐', qty:3, unit:'g'}],
+   steps:['牛腩焯水。','番茄炒出汁加牛腩姜和水。','小火炖70分钟加盐。']},
+  {id:'r17', name:'韭菜炒蛋', en:'Chive Egg Stir-fry', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400&q=60',
+   time:10, prep:4, cook:6, method:'炒', serves:2,
+   ingredients:[{name:'韭菜', qty:150, unit:'g'},{name:'鸡蛋', qty:2, unit:'个'},{name:'盐', qty:2, unit:'g'}],
+   steps:['韭菜切段，鸡蛋打散。','炒蛋盛出。','快炒韭菜回锅蛋加盐。']},
+  {id:'r18', name:'豆腐青菜汤', en:'Tofu Greens Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60',
+   time:15, prep:5, cook:10, method:'煮', serves:2,
+   ingredients:[{name:'豆腐', qty:1, unit:'盒'},{name:'青菜', qty:200, unit:'g'},{name:'盐', qty:2, unit:'g'}],
+   steps:['水开下豆腐块。','煮5分钟下青菜。','加盐调味。']},
+  {id:'r19', name:'回锅肉', en:'Twice-cooked Pork', cuisine:'猪肉', img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=60',
+   time:30, prep:10, cook:20, method:'炒', serves:2,
+   ingredients:[{name:'五花肉', qty:250, unit:'g'},{name:'青蒜', qty:2, unit:'根'},{name:'豆瓣酱', qty:15, unit:'g'},{name:'蒜', qty:2, unit:'瓣'}],
+   steps:['五花肉煮至八成熟切片。','煎出油加豆瓣酱炒香。','下青蒜翻炒。']},
+  {id:'r20', name:'玉米排骨汤', en:'Corn Rib Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60',
+   time:60, prep:10, cook:50, method:'炖', serves:3,
+   ingredients:[{name:'排骨', qty:400, unit:'g'},{name:'玉米', qty:1, unit:'根'},{name:'胡萝卜', qty:1, unit:'根'},{name:'姜', qty:3, unit:'片'}],
+   steps:['排骨焯水。','加玉米胡萝卜姜炖50分钟。','加盐。']},
+  {id:'r21', name:'蒜蓉粉丝蒸虾', en:'Garlic Shrimp Vermicelli', cuisine:'鱼肉', img:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=400&q=60',
+   time:25, prep:12, cook:13, method:'蒸', serves:2,
+   ingredients:[{name:'虾', qty:300, unit:'g'},{name:'粉丝', qty:50, unit:'g'},{name:'蒜', qty:4, unit:'瓣'},{name:'生抽', qty:10, unit:'ml'}],
+   steps:['粉丝泡软铺盘。','虾开背铺上蒜蓉。','蒸10分钟淋生抽。']},
+  {id:'r22', name:'香菇青菜', en:'Mushroom Greens', cuisine:'青菜', img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=60',
+   time:15, prep:6, cook:9, method:'炒', serves:2,
+   ingredients:[{name:'香菇', qty:4, unit:'朵'},{name:'青菜', qty:250, unit:'g'},{name:'蒜', qty:2, unit:'瓣'}],
+   steps:['香菇切片。','炒香蒜下香菇。','下青菜快炒调味。']},
+  {id:'r23', name:'鸡胸肉沙拉', en:'Chicken Salad', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=60',
+   time:20, prep:10, cook:10, method:'拌', serves:1,
+   ingredients:[{name:'鸡胸肉', qty:150, unit:'g'},{name:'生菜', qty:100, unit:'g'},{name:'番茄', qty:1, unit:'个'},{name:'橄榄油', qty:10, unit:'ml'}],
+   steps:['鸡胸煎熟切片。','蔬菜洗净撕块。','淋橄榄油拌匀。']},
+  {id:'r24', name:'红烧豆腐', en:'Braised Tofu', cuisine:'豆腐', img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=60',
+   time:20, prep:6, cook:14, method:'烧', serves:2,
+   ingredients:[{name:'豆腐', qty:1, unit:'盒'},{name:'生抽', qty:10, unit:'ml'},{name:'葱', qty:1, unit:'根'},{name:'蒜', qty:2, unit:'瓣'}],
+   steps:['豆腐切块煎至金黄。','加生抽蒜烧入味。','撒葱花。']},
+  {id:'r25', name:'咖喱鸡肉饭', en:'Curry Chicken Rice', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&q=60',
+   time:35, prep:10, cook:25, method:'烧', serves:2,
+   ingredients:[{name:'鸡腿肉', qty:300, unit:'g'},{name:'土豆', qty:1, unit:'个'},{name:'胡萝卜', qty:1, unit:'根'},{name:'咖喱块', qty:2, unit:'块'}],
+   steps:['鸡肉土豆胡萝卜切块。','炒鸡肉加水煮开下蔬菜。','加咖喱块煮浓稠。']},
+  {id:'r26', name:'清炒西兰花', en:'Stir-fried Broccoli', cuisine:'青菜', img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=60',
+   time:12, prep:5, cook:7, method:'炒', serves:2,
+   ingredients:[{name:'西兰花', qty:300, unit:'g'},{name:'蒜', qty:2, unit:'瓣'},{name:'盐', qty:2, unit:'g'}],
+   steps:['西兰花焯水。','热油爆蒜下西兰花快炒。','加盐。']},
+  {id:'r27', name:'鸡蛋炒饭', en:'Egg Fried Rice', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=60',
+   time:12, prep:4, cook:8, method:'炒', serves:1,
+   ingredients:[{name:'米饭', qty:200, unit:'g'},{name:'鸡蛋', qty:2, unit:'个'},{name:'葱', qty:1, unit:'根'},{name:'生抽', qty:5, unit:'ml'}],
+   steps:['鸡蛋打散炒散。','下米饭炒散。','加生抽葱花。']},
+  {id:'r28', name:'莲藕排骨汤', en:'Lotus Root Rib Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60',
+   time:70, prep:12, cook:58, method:'炖', serves:3,
+   ingredients:[{name:'排骨', qty:400, unit:'g'},{name:'莲藕', qty:1, unit:'节'},{name:'姜', qty:3, unit:'片'}],
+   steps:['排骨焯水。','加莲藕姜炖60分钟。','加盐。']},
+  {id:'r29', name:'青椒土豆丝', en:'Pepper Potato', cuisine:'青菜', img:'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=400&q=60',
+   time:15, prep:8, cook:7, method:'炒', serves:2,
+   ingredients:[{name:'土豆', qty:2, unit:'个'},{name:'青椒', qty:1, unit:'个'},{name:'蒜', qty:2, unit:'瓣'}],
+   steps:['土豆青椒切丝。','热油爆蒜下土豆丝。','加青椒炒熟调味。']},
+  {id:'r30', name:'番茄豆腐汤', en:'Tomato Tofu Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60',
+   time:15, prep:5, cook:10, method:'煮', serves:2,
+   ingredients:[{name:'番茄', qty:2, unit:'个'},{name:'豆腐', qty:1, unit:'盒'},{name:'葱', qty:1, unit:'根'}],
+   steps:['番茄炒出汁加水。','下豆腐煮5分钟。','加盐葱花。']}
+];
+
+const CUISINES = ['全部','汤类','猪肉','鱼肉','鸡肉','青菜','豆腐','鸡蛋'];
+const METHODS = ['全部','炒','蒸','炖','煮','烧','拌'];
+
+/* ================= 状态
