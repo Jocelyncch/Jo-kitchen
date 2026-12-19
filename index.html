@@ -28,7 +28,6 @@
   .brand small{font-size:11px;color:var(--grey);font-weight:400;display:block}
   .pill{background:var(--cream2);border:1px solid var(--line);border-radius:999px;
     padding:6px 12px;font-size:12px;color:var(--grey)}
-  /* 底部导航 */
   nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,250,240,.96);
     backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;justify-content:space-around;
     padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
@@ -36,14 +35,13 @@
     flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:12px}
   nav.bottom button .ico{font-size:19px;line-height:1}
   nav.bottom button.active{color:var(--accent);font-weight:600}
-  /* 卡片 */
   .card{background:var(--cream2);border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:var(--shadow);padding:14px;margin:12px 0}
   .section-title{display:flex;align-items:center;gap:6px;font-size:16px;margin:18px 0 8px;font-weight:700}
   .section-title .emo{font-size:17px}
   .muted{color:var(--grey);font-size:12.5px}
   .chip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);
-    border-radius:999px;padding:5px 11px;font-size:12.5px;margin:3px 4px 3px 0;color:var(--ink)}
+    border-radius:999px;padding:5px 11px;font-size:12.5px;margin:3px 4px 3px 0;color:var(--ink);cursor:pointer}
   .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
   .chip.green.on{background:var(--accent2);border-color:var(--accent2)}
   .btn{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:9px 14px;
@@ -55,7 +53,6 @@
   input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);background:#fff;
     border:1px solid var(--line);border-radius:12px;padding:9px 11px;outline:none;width:100%}
   input:focus,textarea:focus{border-color:var(--khaki-dark)}
-  /* 菜谱网格 */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .recipe{background:var(--cream2);border:1px solid var(--line);border-radius:14px;overflow:hidden;
     box-shadow:var(--shadow);cursor:pointer;position:relative}
@@ -67,7 +64,6 @@
     border-radius:50%;width:26px;height:26px;font-size:13px;display:flex;align-items:center;justify-content:center}
   .badge{position:absolute;top:6px;left:6px;background:var(--accent);color:#fff;font-size:10px;
     padding:2px 6px;border-radius:8px}
-  /* 弹窗 */
   .overlay{position:fixed;inset:0;background:rgba(60,50,40,.45);z-index:50;display:none;
     align-items:flex-end;justify-content:center}
   .overlay.show{display:flex}
@@ -80,7 +76,6 @@
   .tabs button{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px;
     font-size:13px;color:var(--grey)}
   .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-  /* 周计划 */
   .week{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
   .day{min-width:118px;background:var(--cream2);border:1px solid var(--line);border-radius:14px;
     padding:9px;box-shadow:var(--shadow)}
@@ -92,7 +87,6 @@
     font-size:11.5px;cursor:grab;display:flex;justify-content:space-between;gap:4px}
   .slot .item button{background:none;border:none;color:var(--grey);font-size:11px;padding:0 2px}
   .out{background:#e9efe9;border-color:var(--accent2);color:var(--accent2);font-size:11px;text-align:center}
-  /* 清单 */
   .list-item{display:flex;align-items:center;gap:9px;padding:9px 4px;border-bottom:1px dashed var(--line)}
   .list-item:last-child{border-bottom:none}
   .list-item .nm{flex:1;font-size:13.5px}
@@ -137,131 +131,561 @@ const LS = {
   set(k, v){ localStorage.setItem(k, JSON.stringify(v)) }
 };
 
-// 内置演示菜谱（中文为主，含英文别名；照片来自 Unsplash）
 const RECIPES = [
-  {id:'r1', name:'番茄炒蛋', en:'Tomato Scrambled Eggs', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60',
-   time:10, prep:5, cook:5, method:'炒', serves:2,
-   ingredients:[{name:'番茄', qty:2, unit:'个'},{name:'鸡蛋', qty:3, unit:'个'},{name:'盐', qty:2, unit:'g'},{name:'糖', qty:5, unit:'g'},{name:'食用油', qty:10, unit:'ml'}],
-   steps:['番茄切块，鸡蛋打散加少许盐。','热油炒蛋至凝固盛出。','炒番茄出汁，加糖和盐，倒回鸡蛋翻炒均匀即可。']},
-  {id:'r2', name:'青椒肉丝', en:'Pepper Pork Stir-fry', cuisine:'猪肉', img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=60',
-   time:20, prep:10, cook:10, method:'炒', serves:2,
-   ingredients:[{name:'猪里脊', qty:200, unit:'g'},{name:'青椒', qty:2, unit:'个'},{name:'蒜', qty:2, unit:'瓣'},{name:'生抽', qty:10, unit:'ml'},{name:'淀粉', qty:5, unit:'g'}],
-   steps:['里脊切丝，加生抽淀粉腌10分钟。','青椒切丝，蒜切片。','热油滑炒肉丝变色盛出，炒香蒜和青椒，回锅肉丝调味。']},
-  {id:'r3', name:'清蒸鲈鱼', en:'Steamed Sea Bass', cuisine:'鱼肉', img:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=400&q=60',
-   time:25, prep:10, cook:15, method:'蒸', serves:2,
-   ingredients:[{name:'鲈鱼', qty:1, unit:'条'},{name:'姜', qty:5, unit:'片'},{name:'葱', qty:2, unit:'根'},{name:'蒸鱼豉油', qty:15, unit:'ml'}],
-   steps:['鱼处理干净划刀，铺姜葱。','水开上锅蒸10-12分钟。','倒掉汁水，淋豉油，热油激香葱丝。']},
-  {id:'r4', name:'蒜蓉青菜', en:'Garlic Greens', cuisine:'青菜', img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=60',
-   time:8, prep:3, cook:5, method:'炒', serves:2,
-   ingredients:[{name:'青菜', qty:300, unit:'g'},{name:'蒜', qty:3, unit:'瓣'},{name:'盐', qty:2, unit:'g'},{name:'食用油', qty:8, unit:'ml'}],
-   steps:['青菜洗净沥干，蒜切末。','热油爆香蒜末，下青菜大火快炒。','加盐调味即可出锅。']},
-  {id:'r5', name:'麻婆豆腐', en:'Mapo Tofu', cuisine:'豆腐', img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=60',
-   time:20, prep:5, cook:15, method:'烧', serves:2,
-   ingredients:[{name:'豆腐', qty:1, unit:'盒'},{name:'肉末', qty:80, unit:'g'},{name:'豆瓣酱', qty:15, unit:'g'},{name:'蒜', qty:2, unit:'瓣'},{name:'花椒粉', qty:2, unit:'g'}],
-   steps:['豆腐切块焯水。','炒肉末加豆瓣酱蒜末，加水烧开。','下豆腐小火煮5分钟，勾芡撒花椒粉。']},
-  {id:'r6', name:'冬瓜排骨汤', en:'Winter Melon Rib Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60',
-   time:60, prep:10, cook:50, method:'炖', serves:3,
-   ingredients:[{name:'排骨', qty:400, unit:'g'},{name:'冬瓜', qty:400, unit:'g'},{name:'姜', qty:3, unit:'片'},{name:'盐', qty:3, unit:'g'}],
-   steps:['排骨焯水去沫。','加姜片炖40分钟。','下冬瓜再炖15分钟，加盐调味。']},
-  {id:'r7', name:'可乐鸡翅', en:'Cola Chicken Wings', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1600891964092-4316c288032e?w=400&q=60',
-   time:30, prep:10, cook:20, method:'烧', serves:2,
-   ingredients:[{name:'鸡翅', qty:8, unit:'个'},{name:'可乐', qty:200, unit:'ml'},{name:'姜', qty:3, unit:'片'},{name:'生抽', qty:10, unit:'ml'}],
-   steps:['鸡翅划刀焯水。','热锅煎至两面金黄，加可乐姜片生抽。','大火烧开转小火收汁。']},
-  {id:'r8', name:'凉拌黄瓜', en:'Smashed Cucumber', cuisine:'青菜', img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=60',
-   time:8, prep:8, cook:0, method:'拌', serves:2,
-   ingredients:[{name:'黄瓜', qty:2, unit:'根'},{name:'蒜', qty:2, unit:'瓣'},{name:'醋', qty:10, unit:'ml'},{name:'生抽', qty:8, unit:'ml'}],
-   steps:['黄瓜拍碎切段。','加蒜末醋生抽拌匀。','冷藏10分钟更爽口。']},
-  {id:'r9', name:'鸡蛋羹', en:'Steamed Egg Custard', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400&q=60',
-   time:15, prep:5, cook:10, method:'蒸', serves:1,
-   ingredients:[{name:'鸡蛋', qty:2, unit:'个'},{name:'温水', qty:150, unit:'ml'},{name:'盐', qty:1, unit:'g'}],
-   steps:['鸡蛋打散加温水和盐过筛。','盖保鲜膜蒸10分钟。','淋少许生抽香油。']},
-  {id:'r10', name:'土豆炖牛肉', en:'Beef Potato Stew', cuisine:'猪肉', img:'https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=400&q=60',
-   time:80, prep:15, cook:65, method:'炖', serves:3,
-   ingredients:[{name:'牛肉', qty:400, unit:'g'},{name:'土豆', qty:2, unit:'个'},{name:'胡萝卜', qty:1, unit:'根'},{name:'姜', qty:3, unit:'片'}],
-   steps:['牛肉焯水。','炒香姜片下牛肉，加水炖50分钟。','加土豆胡萝卜再炖15分钟调味。']},
-  {id:'r11', name:'紫菜蛋花汤', en:'Seaweed Egg Drop Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?w=400&q=60',
-   time:10, prep:3, cook:7, method:'煮', serves:2,
-   ingredients:[{name:'紫菜', qty:5, unit:'g'},{name:'鸡蛋', qty:1, unit:'个'},{name:'葱', qty:1, unit:'根'},{name:'盐', qty:2, unit:'g'}],
-   steps:['水开下紫菜。','淋入蛋液成蛋花。','加盐葱花即可。']},
-  {id:'r12', name:'红烧茄子', en:'Braised Eggplant', cuisine:'青菜', img:'https://images.unsplash.com/photo-1615937657715-bc7b4b7962c1?w=400&q=60',
-   time:25, prep:10, cook:15, method:'烧', serves:2,
-   ingredients:[{name:'茄子', qty:2, unit:'根'},{name:'蒜', qty:3, unit:'瓣'},{name:'生抽', qty:10, unit:'ml'},{name:'糖', qty:5, unit:'g'}],
-   steps:['茄子切块盐腌出水。','煎软盛出。','炒香蒜末调汁回锅烧入味。']},
-  {id:'r13', name:'白灼虾', en:'Boiled Shrimp', cuisine:'鱼肉', img:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=400&q=60',
-   time:12, prep:5, cook:7, method:'煮', serves:2,
-   ingredients:[{name:'虾', qty:300, unit:'g'},{name:'姜', qty:3, unit:'片'},{name:'葱', qty:2, unit:'根'},{name:'生抽', qty:10, unit:'ml'}],
-   steps:['水加姜葱烧开。','下虾煮2-3分钟变红。','捞出配生抽蘸食。']},
-  {id:'r14', name:'香菇滑鸡', en:'Mushroom Chicken', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=400&q=60',
-   time:25, prep:10, cook:15, method:'蒸', serves:2,
-   ingredients:[{name:'鸡腿肉', qty:300, unit:'g'},{name:'香菇', qty:4, unit:'朵'},{name:'姜', qty:3, unit:'片'},{name:'生抽', qty:10, unit:'ml'}],
-   steps:['鸡肉切块加生抽姜腌10分钟。','香菇切片铺上。','上锅蒸15分钟。']},
-  {id:'r15', name:'酸辣土豆丝', en:'Hot Sour Potato', cuisine:'青菜', img:'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=400&q=60',
-   time:15, prep:8, cook:7, method:'炒', serves:2,
-   ingredients:[{name:'土豆', qty:2, unit:'个'},{name:'干辣椒', qty:2, unit:'个'},{name:'醋', qty:10, unit:'ml'},{name:'蒜', qty:2, unit:'瓣'}],
-   steps:['土豆切丝泡水。','热油爆香辣椒蒜。','下土豆丝快炒加醋盐。']},
-  {id:'r16', name:'番茄牛腩汤', en:'Tomato Beef Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60',
-   time:90, prep:15, cook:75, method:'炖', serves:3,
-   ingredients:[{name:'牛腩', qty:400, unit:'g'},{name:'番茄', qty:3, unit:'个'},{name:'姜', qty:3, unit:'片'},{name:'盐', qty:3, unit:'g'}],
-   steps:['牛腩焯水。','番茄炒出汁加牛腩姜和水。','小火炖70分钟加盐。']},
-  {id:'r17', name:'韭菜炒蛋', en:'Chive Egg Stir-fry', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400&q=60',
-   time:10, prep:4, cook:6, method:'炒', serves:2,
-   ingredients:[{name:'韭菜', qty:150, unit:'g'},{name:'鸡蛋', qty:2, unit:'个'},{name:'盐', qty:2, unit:'g'}],
-   steps:['韭菜切段，鸡蛋打散。','炒蛋盛出。','快炒韭菜回锅蛋加盐。']},
-  {id:'r18', name:'豆腐青菜汤', en:'Tofu Greens Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60',
-   time:15, prep:5, cook:10, method:'煮', serves:2,
-   ingredients:[{name:'豆腐', qty:1, unit:'盒'},{name:'青菜', qty:200, unit:'g'},{name:'盐', qty:2, unit:'g'}],
-   steps:['水开下豆腐块。','煮5分钟下青菜。','加盐调味。']},
-  {id:'r19', name:'回锅肉', en:'Twice-cooked Pork', cuisine:'猪肉', img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=60',
-   time:30, prep:10, cook:20, method:'炒', serves:2,
-   ingredients:[{name:'五花肉', qty:250, unit:'g'},{name:'青蒜', qty:2, unit:'根'},{name:'豆瓣酱', qty:15, unit:'g'},{name:'蒜', qty:2, unit:'瓣'}],
-   steps:['五花肉煮至八成熟切片。','煎出油加豆瓣酱炒香。','下青蒜翻炒。']},
-  {id:'r20', name:'玉米排骨汤', en:'Corn Rib Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60',
-   time:60, prep:10, cook:50, method:'炖', serves:3,
-   ingredients:[{name:'排骨', qty:400, unit:'g'},{name:'玉米', qty:1, unit:'根'},{name:'胡萝卜', qty:1, unit:'根'},{name:'姜', qty:3, unit:'片'}],
-   steps:['排骨焯水。','加玉米胡萝卜姜炖50分钟。','加盐。']},
-  {id:'r21', name:'蒜蓉粉丝蒸虾', en:'Garlic Shrimp Vermicelli', cuisine:'鱼肉', img:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=400&q=60',
-   time:25, prep:12, cook:13, method:'蒸', serves:2,
-   ingredients:[{name:'虾', qty:300, unit:'g'},{name:'粉丝', qty:50, unit:'g'},{name:'蒜', qty:4, unit:'瓣'},{name:'生抽', qty:10, unit:'ml'}],
-   steps:['粉丝泡软铺盘。','虾开背铺上蒜蓉。','蒸10分钟淋生抽。']},
-  {id:'r22', name:'香菇青菜', en:'Mushroom Greens', cuisine:'青菜', img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=60',
-   time:15, prep:6, cook:9, method:'炒', serves:2,
-   ingredients:[{name:'香菇', qty:4, unit:'朵'},{name:'青菜', qty:250, unit:'g'},{name:'蒜', qty:2, unit:'瓣'}],
-   steps:['香菇切片。','炒香蒜下香菇。','下青菜快炒调味。']},
-  {id:'r23', name:'鸡胸肉沙拉', en:'Chicken Salad', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=60',
-   time:20, prep:10, cook:10, method:'拌', serves:1,
-   ingredients:[{name:'鸡胸肉', qty:150, unit:'g'},{name:'生菜', qty:100, unit:'g'},{name:'番茄', qty:1, unit:'个'},{name:'橄榄油', qty:10, unit:'ml'}],
-   steps:['鸡胸煎熟切片。','蔬菜洗净撕块。','淋橄榄油拌匀。']},
-  {id:'r24', name:'红烧豆腐', en:'Braised Tofu', cuisine:'豆腐', img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=60',
-   time:20, prep:6, cook:14, method:'烧', serves:2,
-   ingredients:[{name:'豆腐', qty:1, unit:'盒'},{name:'生抽', qty:10, unit:'ml'},{name:'葱', qty:1, unit:'根'},{name:'蒜', qty:2, unit:'瓣'}],
-   steps:['豆腐切块煎至金黄。','加生抽蒜烧入味。','撒葱花。']},
-  {id:'r25', name:'咖喱鸡肉饭', en:'Curry Chicken Rice', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&q=60',
-   time:35, prep:10, cook:25, method:'烧', serves:2,
-   ingredients:[{name:'鸡腿肉', qty:300, unit:'g'},{name:'土豆', qty:1, unit:'个'},{name:'胡萝卜', qty:1, unit:'根'},{name:'咖喱块', qty:2, unit:'块'}],
-   steps:['鸡肉土豆胡萝卜切块。','炒鸡肉加水煮开下蔬菜。','加咖喱块煮浓稠。']},
-  {id:'r26', name:'清炒西兰花', en:'Stir-fried Broccoli', cuisine:'青菜', img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=60',
-   time:12, prep:5, cook:7, method:'炒', serves:2,
-   ingredients:[{name:'西兰花', qty:300, unit:'g'},{name:'蒜', qty:2, unit:'瓣'},{name:'盐', qty:2, unit:'g'}],
-   steps:['西兰花焯水。','热油爆蒜下西兰花快炒。','加盐。']},
-  {id:'r27', name:'鸡蛋炒饭', en:'Egg Fried Rice', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=60',
-   time:12, prep:4, cook:8, method:'炒', serves:1,
-   ingredients:[{name:'米饭', qty:200, unit:'g'},{name:'鸡蛋', qty:2, unit:'个'},{name:'葱', qty:1, unit:'根'},{name:'生抽', qty:5, unit:'ml'}],
-   steps:['鸡蛋打散炒散。','下米饭炒散。','加生抽葱花。']},
-  {id:'r28', name:'莲藕排骨汤', en:'Lotus Root Rib Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60',
-   time:70, prep:12, cook:58, method:'炖', serves:3,
-   ingredients:[{name:'排骨', qty:400, unit:'g'},{name:'莲藕', qty:1, unit:'节'},{name:'姜', qty:3, unit:'片'}],
-   steps:['排骨焯水。','加莲藕姜炖60分钟。','加盐。']},
-  {id:'r29', name:'青椒土豆丝', en:'Pepper Potato', cuisine:'青菜', img:'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=400&q=60',
-   time:15, prep:8, cook:7, method:'炒', serves:2,
-   ingredients:[{name:'土豆', qty:2, unit:'个'},{name:'青椒', qty:1, unit:'个'},{name:'蒜', qty:2, unit:'瓣'}],
-   steps:['土豆青椒切丝。','热油爆蒜下土豆丝。','加青椒炒熟调味。']},
-  {id:'r30', name:'番茄豆腐汤', en:'Tomato Tofu Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60',
-   time:15, prep:5, cook:10, method:'煮', serves:2,
-   ingredients:[{name:'番茄', qty:2, unit:'个'},{name:'豆腐', qty:1, unit:'盒'},{name:'葱', qty:1, unit:'根'}],
-   steps:['番茄炒出汁加水。','下豆腐煮5分钟。','加盐葱花。']}
+  {id:'r1', name:'番茄炒蛋', en:'Tomato Scrambled Eggs', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60', time:10, prep:5, cook:5, method:'炒', serves:2, ingredients:[{name:'番茄', qty:2, unit:'个'},{name:'鸡蛋', qty:3, unit:'个'},{name:'盐', qty:2, unit:'g'},{name:'糖', qty:5, unit:'g'},{name:'食用油', qty:10, unit:'ml'}], steps:['番茄切块，鸡蛋打散加少许盐。','热油炒蛋至凝固盛出。','炒番茄出汁，加糖和盐，倒回鸡蛋翻炒均匀即可。']},
+  {id:'r2', name:'青椒肉丝', en:'Pepper Pork Stir-fry', cuisine:'猪肉', img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=60', time:20, prep:10, cook:10, method:'炒', serves:2, ingredients:[{name:'猪里脊', qty:200, unit:'g'},{name:'青椒', qty:2, unit:'个'},{name:'蒜', qty:2, unit:'瓣'},{name:'生抽', qty:10, unit:'ml'},{name:'淀粉', qty:5, unit:'g'}], steps:['里脊切丝，加生抽淀粉腌10分钟。','青椒切丝，蒜切片。','热油滑炒肉丝变色盛出，炒香蒜和青椒，回锅肉丝调味。']},
+  {id:'r3', name:'清蒸鲈鱼', en:'Steamed Sea Bass', cuisine:'鱼肉', img:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=400&q=60', time:25, prep:10, cook:15, method:'蒸', serves:2, ingredients:[{name:'鲈鱼', qty:1, unit:'条'},{name:'姜', qty:5, unit:'片'},{name:'葱', qty:2, unit:'根'},{name:'蒸鱼豉油', qty:15, unit:'ml'}], steps:['鱼处理干净划刀，铺姜葱。','水开上锅蒸10-12分钟。','倒掉汁水，淋豉油，热油激香葱丝。']},
+  {id:'r4', name:'蒜蓉青菜', en:'Garlic Greens', cuisine:'青菜', img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=60', time:8, prep:3, cook:5, method:'炒', serves:2, ingredients:[{name:'青菜', qty:300, unit:'g'},{name:'蒜', qty:3, unit:'瓣'},{name:'盐', qty:2, unit:'g'},{name:'食用油', qty:8, unit:'ml'}], steps:['青菜洗净沥干，蒜切末。','热油爆香蒜末，下青菜大火快炒。','加盐调味即可出锅。']},
+  {id:'r5', name:'麻婆豆腐', en:'Mapo Tofu', cuisine:'豆腐', img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=60', time:20, prep:5, cook:15, method:'烧', serves:2, ingredients:[{name:'豆腐', qty:1, unit:'盒'},{name:'肉末', qty:80, unit:'g'},{name:'豆瓣酱', qty:15, unit:'g'},{name:'蒜', qty:2, unit:'瓣'},{name:'花椒粉', qty:2, unit:'g'}], steps:['豆腐切块焯水。','炒肉末加豆瓣酱蒜末，加水烧开。','下豆腐小火煮5分钟，勾芡撒花椒粉。']},
+  {id:'r6', name:'冬瓜排骨汤', en:'Winter Melon Rib Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60', time:60, prep:10, cook:50, method:'炖', serves:3, ingredients:[{name:'排骨', qty:400, unit:'g'},{name:'冬瓜', qty:400, unit:'g'},{name:'姜', qty:3, unit:'片'},{name:'盐', qty:3, unit:'g'}], steps:['排骨焯水去沫。','加姜片炖40分钟。','下冬瓜再炖15分钟，加盐调味。']},
+  {id:'r7', name:'可乐鸡翅', en:'Cola Chicken Wings', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1600891964092-4316c288032e?w=400&q=60', time:30, prep:10, cook:20, method:'烧', serves:2, ingredients:[{name:'鸡翅', qty:8, unit:'个'},{name:'可乐', qty:200, unit:'ml'},{name:'姜', qty:3, unit:'片'},{name:'生抽', qty:10, unit:'ml'}], steps:['鸡翅划刀焯水。','热锅煎至两面金黄，加可乐姜片生抽。','大火烧开转小火收汁。']},
+  {id:'r8', name:'凉拌黄瓜', en:'Smashed Cucumber', cuisine:'青菜', img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=60', time:8, prep:8, cook:0, method:'拌', serves:2, ingredients:[{name:'黄瓜', qty:2, unit:'根'},{name:'蒜', qty:2, unit:'瓣'},{name:'醋', qty:10, unit:'ml'},{name:'生抽', qty:8, unit:'ml'}], steps:['黄瓜拍碎切段。','加蒜末醋生抽拌匀。','冷藏10分钟更爽口。']},
+  {id:'r9', name:'鸡蛋羹', en:'Steamed Egg Custard', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400&q=60', time:15, prep:5, cook:10, method:'蒸', serves:1, ingredients:[{name:'鸡蛋', qty:2, unit:'个'},{name:'温水', qty:150, unit:'ml'},{name:'盐', qty:1, unit:'g'}], steps:['鸡蛋打散加温水和盐过筛。','盖保鲜膜蒸10分钟。','淋少许生抽香油。']},
+  {id:'r10', name:'土豆炖牛肉', en:'Beef Potato Stew', cuisine:'猪肉', img:'https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=400&q=60', time:80, prep:15, cook:65, method:'炖', serves:3, ingredients:[{name:'牛肉', qty:400, unit:'g'},{name:'土豆', qty:2, unit:'个'},{name:'胡萝卜', qty:1, unit:'根'},{name:'姜', qty:3, unit:'片'}], steps:['牛肉焯水。','炒香姜片下牛肉，加水炖50分钟。','加土豆胡萝卜再炖15分钟调味。']},
+  {id:'r11', name:'紫菜蛋花汤', en:'Seaweed Egg Drop Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?w=400&q=60', time:10, prep:3, cook:7, method:'煮', serves:2, ingredients:[{name:'紫菜', qty:5, unit:'g'},{name:'鸡蛋', qty:1, unit:'个'},{name:'葱', qty:1, unit:'根'},{name:'盐', qty:2, unit:'g'}], steps:['水开下紫菜。','淋入蛋液成蛋花。','加盐葱花即可。']},
+  {id:'r12', name:'红烧茄子', en:'Braised Eggplant', cuisine:'青菜', img:'https://images.unsplash.com/photo-1615937657715-bc7b4b7962c1?w=400&q=60', time:25, prep:10, cook:15, method:'烧', serves:2, ingredients:[{name:'茄子', qty:2, unit:'根'},{name:'蒜', qty:3, unit:'瓣'},{name:'生抽', qty:10, unit:'ml'},{name:'糖', qty:5, unit:'g'}], steps:['茄子切块盐腌出水。','煎软盛出。','炒香蒜末调汁回锅烧入味。']},
+  {id:'r13', name:'白灼虾', en:'Boiled Shrimp', cuisine:'鱼肉', img:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=400&q=60', time:12, prep:5, cook:7, method:'煮', serves:2, ingredients:[{name:'虾', qty:300, unit:'g'},{name:'姜', qty:3, unit:'片'},{name:'葱', qty:2, unit:'根'},{name:'生抽', qty:10, unit:'ml'}], steps:['水加姜葱烧开。','下虾煮2-3分钟变红。','捞出配生抽蘸食。']},
+  {id:'r14', name:'香菇滑鸡', en:'Mushroom Chicken', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=400&q=60', time:25, prep:10, cook:15, method:'蒸', serves:2, ingredients:[{name:'鸡腿肉', qty:300, unit:'g'},{name:'香菇', qty:4, unit:'朵'},{name:'姜', qty:3, unit:'片'},{name:'生抽', qty:10, unit:'ml'}], steps:['鸡肉切块加生抽姜腌10分钟。','香菇切片铺上。','上锅蒸15分钟。']},
+  {id:'r15', name:'酸辣土豆丝', en:'Hot Sour Potato', cuisine:'青菜', img:'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=400&q=60', time:15, prep:8, cook:7, method:'炒', serves:2, ingredients:[{name:'土豆', qty:2, unit:'个'},{name:'干辣椒', qty:2, unit:'个'},{name:'醋', qty:10, unit:'ml'},{name:'蒜', qty:2, unit:'瓣'}], steps:['土豆切丝泡水。','热油爆香辣椒蒜。','下土豆丝快炒加醋盐。']},
+  {id:'r16', name:'番茄牛腩汤', en:'Tomato Beef Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60', time:90, prep:15, cook:75, method:'炖', serves:3, ingredients:[{name:'牛腩', qty:400, unit:'g'},{name:'番茄', qty:3, unit:'个'},{name:'姜', qty:3, unit:'片'},{name:'盐', qty:3, unit:'g'}], steps:['牛腩焯水。','番茄炒出汁加牛腩姜和水。','小火炖70分钟加盐。']},
+  {id:'r17', name:'韭菜炒蛋', en:'Chive Egg Stir-fry', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400&q=60', time:10, prep:4, cook:6, method:'炒', serves:2, ingredients:[{name:'韭菜', qty:150, unit:'g'},{name:'鸡蛋', qty:2, unit:'个'},{name:'盐', qty:2, unit:'g'}], steps:['韭菜切段，鸡蛋打散。','炒蛋盛出。','快炒韭菜回锅蛋加盐。']},
+  {id:'r18', name:'豆腐青菜汤', en:'Tofu Greens Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60', time:15, prep:5, cook:10, method:'煮', serves:2, ingredients:[{name:'豆腐', qty:1, unit:'盒'},{name:'青菜', qty:200, unit:'g'},{name:'盐', qty:2, unit:'g'}], steps:['水开下豆腐块。','煮5分钟下青菜。','加盐调味。']},
+  {id:'r19', name:'回锅肉', en:'Twice-cooked Pork', cuisine:'猪肉', img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=60', time:30, prep:10, cook:20, method:'炒', serves:2, ingredients:[{name:'五花肉', qty:250, unit:'g'},{name:'青蒜', qty:2, unit:'根'},{name:'豆瓣酱', qty:15, unit:'g'},{name:'蒜', qty:2, unit:'瓣'}], steps:['五花肉煮至八成熟切片。','煎出油加豆瓣酱炒香。','下青蒜翻炒。']},
+  {id:'r20', name:'玉米排骨汤', en:'Corn Rib Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60', time:60, prep:10, cook:50, method:'炖', serves:3, ingredients:[{name:'排骨', qty:400, unit:'g'},{name:'玉米', qty:1, unit:'根'},{name:'胡萝卜', qty:1, unit:'根'},{name:'姜', qty:3, unit:'片'}], steps:['排骨焯水。','加玉米胡萝卜姜炖50分钟。','加盐。']},
+  {id:'r21', name:'蒜蓉粉丝蒸虾', en:'Garlic Shrimp Vermicelli', cuisine:'鱼肉', img:'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=400&q=60', time:25, prep:12, cook:13, method:'蒸', serves:2, ingredients:[{name:'虾', qty:300, unit:'g'},{name:'粉丝', qty:50, unit:'g'},{name:'蒜', qty:4, unit:'瓣'},{name:'生抽', qty:10, unit:'ml'}], steps:['粉丝泡软铺盘。','虾开背铺上蒜蓉。','蒸10分钟淋生抽。']},
+  {id:'r22', name:'香菇青菜', en:'Mushroom Greens', cuisine:'青菜', img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=60', time:15, prep:6, cook:9, method:'炒', serves:2, ingredients:[{name:'香菇', qty:4, unit:'朵'},{name:'青菜', qty:250, unit:'g'},{name:'蒜', qty:2, unit:'瓣'}], steps:['香菇切片。','炒香蒜下香菇。','下青菜快炒调味。']},
+  {id:'r23', name:'鸡胸肉沙拉', en:'Chicken Salad', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=60', time:20, prep:10, cook:10, method:'拌', serves:1, ingredients:[{name:'鸡胸肉', qty:150, unit:'g'},{name:'生菜', qty:100, unit:'g'},{name:'番茄', qty:1, unit:'个'},{name:'橄榄油', qty:10, unit:'ml'}], steps:['鸡胸煎熟切片。','蔬菜洗净撕块。','淋橄榄油拌匀。']},
+  {id:'r24', name:'红烧豆腐', en:'Braised Tofu', cuisine:'豆腐', img:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=60', time:20, prep:6, cook:14, method:'烧', serves:2, ingredients:[{name:'豆腐', qty:1, unit:'盒'},{name:'生抽', qty:10, unit:'ml'},{name:'葱', qty:1, unit:'根'},{name:'蒜', qty:2, unit:'瓣'}], steps:['豆腐切块煎至金黄。','加生抽蒜烧入味。','撒葱花。']},
+  {id:'r25', name:'咖喱鸡肉饭', en:'Curry Chicken Rice', cuisine:'鸡肉', img:'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&q=60', time:35, prep:10, cook:25, method:'烧', serves:2, ingredients:[{name:'鸡腿肉', qty:300, unit:'g'},{name:'土豆', qty:1, unit:'个'},{name:'胡萝卜', qty:1, unit:'根'},{name:'咖喱块', qty:2, unit:'块'}], steps:['鸡肉土豆胡萝卜切块。','炒鸡肉加水煮开下蔬菜。','加咖喱块煮浓稠。']},
+  {id:'r26', name:'清炒西兰花', en:'Stir-fried Broccoli', cuisine:'青菜', img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=60', time:12, prep:5, cook:7, method:'炒', serves:2, ingredients:[{name:'西兰花', qty:300, unit:'g'},{name:'蒜', qty:2, unit:'瓣'},{name:'盐', qty:2, unit:'g'}], steps:['西兰花焯水。','热油爆蒜下西兰花快炒。','加盐。']},
+  {id:'r27', name:'鸡蛋炒饭', en:'Egg Fried Rice', cuisine:'鸡蛋', img:'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=60', time:12, prep:4, cook:8, method:'炒', serves:1, ingredients:[{name:'米饭', qty:200, unit:'g'},{name:'鸡蛋', qty:2, unit:'个'},{name:'葱', qty:1, unit:'根'},{name:'生抽', qty:5, unit:'ml'}], steps:['鸡蛋打散炒散。','下米饭炒散。','加生抽葱花。']},
+  {id:'r28', name:'莲藕排骨汤', en:'Lotus Root Rib Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&q=60', time:70, prep:12, cook:58, method:'炖', serves:3, ingredients:[{name:'排骨', qty:400, unit:'g'},{name:'莲藕', qty:1, unit:'节'},{name:'姜', qty:3, unit:'片'}], steps:['排骨焯水。','加莲藕姜炖60分钟。','加盐。']},
+  {id:'r29', name:'青椒土豆丝', en:'Pepper Potato', cuisine:'青菜', img:'https://images.unsplash.com/photo-1518013431117-eb1465fa5752?w=400&q=60', time:15, prep:8, cook:7, method:'炒', serves:2, ingredients:[{name:'土豆', qty:2, unit:'个'},{name:'青椒', qty:1, unit:'个'},{name:'蒜', qty:2, unit:'瓣'}], steps:['土豆青椒切丝。','热油爆蒜下土豆丝。','加青椒炒熟调味。']},
+  {id:'r30', name:'番茄豆腐汤', en:'Tomato Tofu Soup', cuisine:'汤类', img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60', time:15, prep:5, cook:10, method:'煮', serves:2, ingredients:[{name:'番茄', qty:2, unit:'个'},{name:'豆腐', qty:1, unit:'盒'},{name:'葱', qty:1, unit:'根'}], steps:['番茄炒出汁加水。','下豆腐煮5分钟。','加盐葱花。']}
 ];
 
 const CUISINES = ['全部','汤类','猪肉','鱼肉','鸡肉','青菜','豆腐','鸡蛋'];
 const METHODS = ['全部','炒','蒸','炖','煮','烧','拌'];
 
-/* ================= 状态
+/* ================= 状态 ================= */
+const state = {
+  tab: 'home',
+  favorites: LS.get('jk_fav', []),
+  pantry: LS.get('jk_pantry', []),      // {name, qty, unit, expire}
+  shopping: LS.get('jk_shop', []),      // {name, qty, unit, from, done}
+  plan: LS.get('jk_plan', {}),          // {'2026-01-01': [{recipeId, done}], ...}
+  queue: LS.get('jk_queue', []),        // 待选菜谱 id
+  blacklist: LS.get('jk_black', []),    // 不吃的食材
+  custom: LS.get('jk_custom', []),      // 手动创建菜谱
+  diet: LS.get('jk_diet', {goal:'均衡', taste:'家常'}),
+  search: {q:'', cuisine:'全部', method:'全部'},
+  plannerWeeks: 2
+};
+function saveAll(){
+  LS.set('jk_fav', state.favorites);
+  LS.set('jk_pantry', state.pantry);
+  LS.set('jk_shop', state.shopping);
+  LS.set('jk_plan', state.plan);
+  LS.set('jk_queue', state.queue);
+  LS.set('jk_black', state.blacklist);
+  LS.set('jk_custom', state.custom);
+  LS.set('jk_diet', state.diet);
+}
+
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+function allRecipes(){ return [...RECIPES, ...state.custom]; }
+function recipeById(id){ return allRecipes().find(r=>r.id===id); }
+function todayStr(offset=0){
+  const d = new Date(); d.setDate(d.getDate()+offset);
+  return d.toISOString().slice(0,10);
+}
+function shortDate(s){
+  const d = new Date(s+'T00:00:00');
+  return `${d.getMonth()+1}/${d.getDate()} ${['周日','周一','周二','周三','周四','周五','周六'][d.getDay()]}`;
+}
+function isFav(id){ return state.favorites.includes(id); }
+function toggleFav(id){
+  if(isFav(id)) state.favorites = state.favorites.filter(x=>x!==id);
+  else state.favorites.push(id);
+  saveAll(); render();
+}
+function hasBlacklist(recipe){
+  return recipe.ingredients.some(i => state.blacklist.some(b => i.name.includes(b)));
+}
+function expireDays(item){
+  if(!item.expire) return null;
+  const d = Math.ceil((new Date(item.expire+'T00:00:00') - new Date()) / 86400000);
+  return d;
+}
+
+/* ================= 渲染 ================= */
+function render(){
+  $('#todayPill').textContent = `📅 ${shortDate(todayStr())}`;
+  document.querySelectorAll('#nav button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.tab === state.tab);
+  });
+  const v = $('#view');
+  if(state.tab==='home') v.innerHTML = viewHome();
+  if(state.tab==='search') v.innerHTML = viewSearch();
+  if(state.tab==='plan') v.innerHTML = viewPlan();
+  if(state.tab==='shop') v.innerHTML = viewShop();
+  if(state.tab==='pantry') v.innerHTML = viewPantry();
+  if(state.tab==='me') v.innerHTML = viewMe();
+  bindView();
+}
+
+/* ---------- 首页 ---------- */
+function viewHome(){
+  const today = todayStr();
+  const todayItems = (state.plan[today]||[]);
+  const expiring = state.pantry.filter(p=>{ const d=expireDays(p); return d!==null && d<=3; });
+  const recommend = recommendRecipes(6);
+  const out = todayItems.some(x=>x.out);
+  return `
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>🍽️ 今天吃什么</h2>
+        <span class="muted">${shortDate(today)}</span>
+      </div>
+      ${out ? `<div class="chip green on">🚪 今天有约了，外出用餐</div>` : ''}
+      ${todayItems.filter(x=>x.recipeId).length ? `
+        <div class="grid" style="margin-top:10px">
+          ${todayItems.filter(x=>x.recipeId).map(x=>recipeCard(recipeById(x.recipeId))).join('')}
+        </div>` : `<div class="empty">今天还没安排菜谱，去「计划」拖一道进来吧 🍳</div>`}
+      <div class="row" style="margin-top:10px">
+        <button class="btn small" data-act="go-plan">🗓️ 去安排</button>
+        <button class="btn ghost small" data-act="today-out">🚪 今天有约了</button>
+      </div>
+    </div>
+    ${expiring.length ? `
+      <div class="card">
+        <div class="section-title"><span class="emo">⏰</span>即将过期</div>
+        ${expiring.map(p=>`<span class="chip">${esc(p.name)} · 剩${expireDays(p)}天</span>`).join('')}
+      </div>` : ''}
+    <div class="section-title"><span class="emo">🥘</span>根据你现有食材推荐</div>
+    ${state.pantry.length ? `<div class="grid">${recommend.map(recipeCard).join('')}</div>`
+      : `<div class="card empty">先去「食材」添加你有的东西，这里会推荐能做的菜 🧺</div>`}
+  `;
+}
+
+/* ---------- 发现 ---------- */
+function viewSearch(){
+  const s = state.search;
+  let list = allRecipes().filter(r=>!hasBlacklist(r));
+  if(s.q.trim()){
+    const q = s.q.trim().toLowerCase();
+    list = list.filter(r => r.name.toLowerCase().includes(q) || (r.en||'').toLowerCase().includes(q) || r.ingredients.some(i=>i.name.toLowerCase().includes(q)));
+  }
+  if(s.cuisine!=='全部') list = list.filter(r=>r.cuisine===s.cuisine);
+  if(s.method!=='全部') list = list.filter(r=>r.method===s.method);
+  return `
+    <div class="card">
+      <input id="searchInput" placeholder="🔍 搜索菜名或食材，如 番茄、鸡蛋" value="${esc(s.q)}">
+      <div style="margin-top:8px">
+        ${CUISINES.map(c=>`<span class="chip ${s.cuisine===c?'on':''}" data-act="cuisine" data-v="${c}">${c}</span>`).join('')}
+      </div>
+      <div style="margin-top:4px">
+        ${METHODS.map(m=>`<span class="chip green ${s.method===m?'on':''}" data-act="method" data-v="${m}">${m}</span>`).join('')}
+      </div>
+    </div>
+    <div class="muted" style="margin:6px 2px">共 ${list.length} 道菜谱</div>
+    <div class="grid">${list.map(recipeCard).join('') || `<div class="card empty">没有匹配的菜谱，换个关键词试试 🍳</div>`}</div>
+  `;
+}
+
+function recipeCard(r){
+  if(!r) return '';
+  const exp = r.ingredients.some(i=>state.pantry.some(p=>p.name===i.name && expireDays(p)!==null && expireDays(p)<=3));
+  return `
+    <div class="recipe" data-act="open-recipe" data-id="${r.id}">
+      <img src="${r.img}" alt="${esc(r.name)}" loading="lazy" onerror="this.style.background='#d8c3a5';this.removeAttribute('src')">
+      <button class="fav" data-act="fav" data-id="${r.id}">${isFav(r.id)?'❤️':'🤍'}</button>
+      ${exp?`<span class="badge">⏰ 用掉临期</span>`:''}
+      <div class="body">
+        <div class="name">${esc(r.name)}</div>
+        <div class="meta"><span>⏱️ ${r.time}分钟</span><span>🍽️ ${r.serves}人</span></div>
+        <div class="meta"><span>${r.cuisine}</span><span>${r.method}</span></div>
+      </div>
+    </div>`;
+}
+
+/* ---------- 计划 ---------- */
+function viewPlan(){
+  const days = [];
+  for(let i=0;i<14;i++) days.push(todayStr(i));
+  return `
+    <div class="row" style="justify-content:space-between;margin:12px 0 4px">
+      <h2>🗓️ 两周膳食计划</h2>
+      <button class="btn small ghost" data-act="clear-plan">🧹 清空</button>
+    </div>
+    <div class="muted">把「待选」里的菜拖到某天；点菜上的 ✕ 移除；点「有约了」当天外出，推荐往后推。</div>
+    <div class="week" style="margin-top:10px">
+      ${days.map(d=>{
+        const items = state.plan[d]||[];
+        return `<div class="day">
+          <h4>${shortDate(d)} <button class="btn small ghost" data-act="day-out" data-d="${d}">🚪</button></h4>
+          <div class="slot" data-drop="${d}">
+            ${items.length ? items.map((it,idx)=> it.out
+              ? `<div class="item out">🚪 有约了 <button data-act="rm-day" data-d="${d}" data-i="${idx}">✕</button></div>`
+              : `<div class="item" draggable="true" data-drag="${it.recipeId}">${esc(recipeById(it.recipeId)?.name||'?')} <button data-act="rm-day" data-d="${d}" data-i="${idx}">✕</button></div>`
+            ).join('') : `<span class="muted">拖菜到这里</span>`}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="section-title"><span class="emo">📥</span>待选队列</div>
+    <div class="card">
+      ${state.queue.length ? state.queue.map(id=>{
+        const r = recipeById(id); if(!r) return '';
+        return `<div class="item" draggable="true" data-drag="${id}" style="margin-bottom:6px">
+          ${esc(r.name)} <button class="btn small ghost" data-act="rm-queue" data-id="${id}">移除</button>
+        </div>`;
+      }).join('') : `<div class="empty">队列空空的，去「发现」点菜谱里的「加入待选」📥</div>`}
+    </div>
+  `;
+}
+
+/* ---------- 采购 ---------- */
+function viewShop(){
+  const list = state.shopping;
+  return `
+    <div class="row" style="justify-content:space-between;margin:12px 0 4px">
+      <h2>🛒 购物清单</h2>
+      <div class="row">
+        <button class="btn small" data-act="gen-shop">🪄 从计划生成</button>
+        <button class="btn small ghost" data-act="clear-done">🧹 清除已勾选</button>
+      </div>
+    </div>
+    <div class="muted">勾选 = 已买到，会自动移入「食材」库存；在「食材」点补货可移回这里。</div>
+    <div class="card" style="margin-top:10px">
+      ${list.length ? list.map((it,idx)=>`
+        <div class="list-item ${it.done?'done':''}">
+          <input type="checkbox" style="width:18px" ${it.done?'checked':''} data-act="shop-check" data-i="${idx}">
+          <span class="nm">${esc(it.name)}</span>
+          <span class="qty">${it.qty}${it.unit}</span>
+          <button class="btn small ghost" data-act="rm-shop" data-i="${idx}">✕</button>
+        </div>`).join('') : `<div class="empty">清单空的，点「从计划生成」或去食材里补货 🧺</div>`}
+    </div>
+  `;
+}
+
+/* ---------- 食材 ---------- */
+function viewPantry(){
+  const p = state.pantry;
+  return `
+    <div class="row" style="justify-content:space-between;margin:12px 0 4px">
+      <h2>🧺 我的食材</h2>
+      <button class="btn small" data-act="add-pantry">＋ 添加</button>
+    </div>
+    <div class="muted">记录数量和过期日，首页会优先推荐临期食材能做的菜。</div>
+    <div class="card" style="margin-top:10px">
+      ${p.length ? p.map((it,idx)=>{
+        const d = expireDays(it);
+        return `<div class="list-item">
+          <span class="nm">${esc(it.name)}</span>
+          <span class="qty">${it.qty}${it.unit}</span>
+          ${d!==null?`<span class="qty">${d<=0?'已过期':`剩${d}天`}</span>`:''}
+          <button class="btn small ghost" data-act="restock" data-i="${idx}">🔄 补货</button>
+          <button class="btn small ghost" data-act="rm-pantry" data-i="${idx}">✕</button>
+        </div>`;
+      }).join('') : `<div class="empty">还没有食材，点右上角「＋ 添加」🧺</div>`}
+    </div>
+  `;
+}
+
+/* ---------- 我的 ---------- */
+function viewMe(){
+  return `
+    <div class="card">
+      <div class="section-title"><span class="emo">❤️</span>我的收藏</div>
+      ${state.favorites.length ? `<div class="grid">${state.favorites.map(id=>recipeCard(recipeById(id))).join('')}</div>`
+        : `<div class="empty">还没有收藏，去「发现」点 🤍 收藏菜谱</div>`}
+    </div>
+    <div class="card">
+      <div class="section-title"><span class="emo">🚫</span>黑名单（不吃的食材）</div>
+      <div class="row">
+        <input id="blackInput" placeholder="如：香菜、葱、辣" style="flex:1">
+        <button class="btn small" data-act="add-black">添加</button>
+      </div>
+      <div style="margin-top:8px">
+        ${state.blacklist.length ? state.blacklist.map((b,i)=>`<span class="chip">${esc(b)} <button data-act="rm-black" data-i="${i}" style="border:none;background:none">✕</button></span>`).join('') : `<span class="muted">暂无</span>`}
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title"><span class="emo">🤖</span>AI 个性化偏好</div>
+      <div class="row">
+        <select id="dietGoal" style="flex:1">
+          ${['均衡','减脂','增肌','清淡','暖胃'].map(g=>`<option ${state.diet.goal===g?'selected':''}>${g}</option>`).join('')}
+        </select>
+        <select id="dietTaste" style="flex:1">
+          ${['家常','清淡','重口','酸甜','微辣'].map(t=>`<option ${state.diet.taste===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn small green" data-act="ai-plan">✨ 生成 7 天计划</button>
+        <button class="btn small ghost" data-act="save-diet">保存偏好</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title"><span class="emo">✍️</span>手动创建菜谱</div>
+      <input id="newName" placeholder="菜名">
+      <div class="row" style="margin-top:6px">
+        <select id="newCuisine" style="flex:1">${['汤类','猪肉','鱼肉','鸡肉','青菜','豆腐','鸡蛋'].map(c=>`<option>${c}</option>`).join('')}</select>
+        <select id="newMethod" style="flex:1">${['炒','蒸','炖','煮','烧','拌'].map(m=>`<option>${m}</option>`).join('')}</select>
+      </div>
+      <textarea id="newIng" placeholder="食材，每行一个，如：番茄 2 个" rows="3" style="margin-top:6px"></textarea>
+      <textarea id="newSteps" placeholder="步骤，每行一步" rows="3" style="margin-top:6px"></textarea>
+      <button class="btn small" style="margin-top:8px" data-act="add-recipe">保存菜谱</button>
+    </div>
+    <div class="card">
+      <div class="section-title"><span class="emo">🔗</span>从网页保存菜谱</div>
+      <input id="importUrl" placeholder="粘贴菜谱网页链接（演示：仅本地记录）">
+      <button class="btn small ghost" style="margin-top:8px" data-act="import-url">保存链接</button>
+      <div class="muted" style="margin-top:6px">演示版不会真的抓取网页；正式版需要后端解析。</div>
+    </div>
+  `;
+}
+
+/* ================= 推荐逻辑 ================= */
+function recommendRecipes(limit=6){
+  const pantryNames = state.pantry.map(p=>p.name);
+  const expiringNames = state.pantry.filter(p=>{const d=expireDays(p); return d!==null && d<=3;}).map(p=>p.name);
+  const scored = allRecipes().filter(r=>!hasBlacklist(r)).map(r=>{
+    let score = 0;
+    r.ingredients.forEach(i=>{
+      if(pantryNames.some(n=>n===i.name || n.includes(i.name) || i.name.includes(n))) score += 2;
+      if(expiringNames.some(n=>n===i.name || n.includes(i.name))) score += 3;
+    });
+    if(state.diet.goal==='减脂' && (r.cuisine==='青菜'||r.method==='蒸'||r.method==='拌')) score += 1;
+    if(state.diet.goal==='暖胃' && r.cuisine==='汤类') score += 1;
+    if(isFav(r.id)) score += 1;
+    return {r, score};
+  }).sort((a,b)=>b.score-a.score);
+  return scored.slice(0,limit).map(x=>x.r);
+}
+
+/* ================= 弹窗：菜谱详情 ================= */
+function openRecipe(id){
+  const r = recipeById(id); if(!r) return;
+  const owned = r.ingredients.filter(i=>state.pantry.some(p=>p.name===i.name));
+  const missing = r.ingredients.filter(i=>!state.pantry.some(p=>p.name===i.name));
+  $('#sheet').innerHTML = `
+    <button class="close" data-act="close-sheet">✕</button>
+    <img class="hero" src="${r.img}" onerror="this.style.background='#d8c3a5';this.removeAttribute('src')">
+    <h2 style="margin-top:10px">${esc(r.name)} <span class="muted">${esc(r.en||'')}</span></h2>
+    <div class="muted">⏱️ 准备 ${r.prep} 分 · 烹饪 ${r.cook} 分 · 共 ${r.time} 分 · 🍽️ ${r.serves} 人 · ${r.method}</div>
+    <div class="tabs">
+      <button class="on" data-act="sheet-tab" data-v="ing">🧂 食材</button>
+      <button data-act="sheet-tab" data-v="steps">👩‍🍳 步骤</button>
+      <button data-act="sheet-tab" data-v="ai">✨ AI 改造</button>
+    </div>
+    <div id="sheetBody">
+      ${r.ingredients.map(i=>{
+        const has = owned.includes(i);
+        return `<div class="list-item"><span class="nm">${has?'✅':'⬜'} ${esc(i.name)}</span><span class="qty">${i.qty}${i.unit}</span></div>`;
+      }).join('')}
+      ${missing.length?`<div class="muted" style="margin-top:8px">缺少 ${missing.length} 样，可一键加入购物清单</div>`:''}
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" data-act="add-shop-missing" data-id="${r.id}">🛒 缺的加入清单</button>
+      <button class="btn green" data-act="add-queue" data-id="${r.id}">📥 加入待选</button>
+      <button class="btn ghost" data-act="fav" data-id="${r.id}">${isFav(r.id)?'❤️ 已收藏':'🤍 收藏'}</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn ghost small" data-act="cook-now" data-id="${r.id}">🍳 做了这道菜（扣库存）</button>
+    </div>
+  `;
+  $('#overlay').classList.add('show');
+}
+function closeSheet(){ $('#overlay').classList.remove('show'); }
+
+function sheetTab(v, id){
+  const r = recipeById(id); if(!r) return;
+  const body = $('#sheetBody');
+  if(v==='ing'){
+    body.innerHTML = r.ingredients.map(i=>{
+      const has = state.pantry.some(p=>p.name===i.name);
+      return `<div class="list-item"><span class="nm">${has?'✅':'⬜'} ${esc(i.name)}</span><span class="qty">${i.qty}${i.unit}</span></div>`;
+    }).join('');
+  } else if(v==='steps'){
+    body.innerHTML = r.steps.map((s,i)=>`<div class="list-item"><span class="nm">${i+1}. ${esc(s)}</span></div>`).join('');
+  } else {
+    body.innerHTML = `
+      <div class="muted">本地规则模拟的改造建议（不调用外部 AI）：</div>
+      <div class="card" style="margin:8px 0">
+        <div>🥗 更健康：少油少盐，${r.method==='炒'?'改用不粘锅少油快炒':'保持'}。</div>
+        <div>🌿 当季替换：把主食材换成当季同类，如青菜换菠菜/油麦菜。</div>
+        <div>🌏 融合改造：加一点${state.diet.taste==='微辣'?'辣椒和花椒':'柠檬汁或芝士'}，做成融合口味。</div>
+      </div>`;
+  }
+}
+
+/* ================= 事件绑定 ================= */
+function bindView(){
+  // 搜索输入
+  const si = $('#searchInput');
+  if(si){
+    si.oninput = e => { state.search.q = e.target.value; render(); const el=$('#searchInput'); if(el){el.focus(); el.setSelectionRange(el.value.length,el.value.length);} };
+  }
+  // 拖拽
+  document.querySelectorAll('[data-drag]').forEach(el=>{
+    el.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', el.dataset.drag); });
+  });
+  document.querySelectorAll('[data-drop]').forEach(el=>{
+    el.addEventListener('dragover', e=>{ e.preventDefault(); el.classList.add('dragover'); });
+    el.addEventListener('dragleave', ()=> el.classList.remove('dragover'));
+    el.addEventListener('drop', e=>{
+      e.preventDefault(); el.classList.remove('dragover');
+      const id = e.dataTransfer.getData('text/plain');
+      addToDay(el.dataset.drop, id);
+    });
+  });
+  // 全局委托点击
+  document.querySelectorAll('[data-act]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.stopPropagation();
+      handleAct(el.dataset.act, el.dataset);
+    });
+  });
+}
+function handleAct(act, d){
+  if(act==='fav'){ toggleFav(d.id); return; }
+  if(act==='open-recipe'){ openRecipe(d.id); return; }
+  if(act==='close-sheet'){ closeSheet(); return; }
+  if(act==='sheet-tab'){ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.v===d.v)); sheetTab(d.v, d.id); return; }
+  if(act==='cuisine'){ state.search.cuisine = d.v; render(); return; }
+  if(act==='method'){ state.search.method = d.v; render(); return; }
+  if(act==='go-plan'){ state.tab='plan'; render(); return; }
+  if(act==='today-out'){ toggleOut(todayStr()); return; }
+  if(act==='day-out'){ toggleOut(d.d); return; }
+  if(act==='rm-day'){ const arr=state.plan[d.d]||[]; arr.splice(+d.i,1); state.plan[d.d]=arr; saveAll(); render(); return; }
+  if(act==='rm-queue'){ state.queue = state.queue.filter(x=>x!==d.id); saveAll(); render(); return; }
+  if(act==='clear-plan'){ state.plan={}; saveAll(); render(); toast('计划已清空'); return; }
+  if(act==='add-queue'){ if(!state.queue.includes(d.id)) state.queue.push(d.id); saveAll(); toast('已加入待选'); closeSheet(); render(); return; }
+  if(act==='gen-shop'){ genShopFromPlan(); return; }
+  if(act==='shop-check'){ const it=state.shopping[+d.i]; if(!it) return; it.done=!it.done; if(it.done){ moveShopToPantry(it); } saveAll(); render(); return; }
+  if(act==='rm-shop'){ state.shopping.splice(+d.i,1); saveAll(); render(); return; }
+  if(act==='clear-done'){ state.shopping = state.shopping.filter(x=>!x.done); saveAll(); render(); return; }
+  if(act==='add-pantry'){ openPantrySheet(); return; }
+  if(act==='rm-pantry'){ state.pantry.splice(+d.i,1); saveAll(); render(); return; }
+  if(act==='restock'){ const it=state.pantry[+d.i]; if(it){ state.shopping.push({name:it.name, qty:it.qty, unit:it.unit, from:'补货', done:false}); } saveAll(); toast('已移到采购清单'); render(); return; }
+  if(act==='add-black'){ const v=$('#blackInput').value.trim(); if(v && !state.blacklist.includes(v)) state.blacklist.push(v); saveAll(); render(); return; }
+  if(act==='rm-black'){ state.blacklist.splice(+d.i,1); saveAll(); render(); return; }
+  if(act==='save-diet'){ state.diet.goal=$('#dietGoal').value; state.diet.taste=$('#dietTaste').value; saveAll(); toast('偏好已保存'); render(); return; }
+  if(act==='ai-plan'){ aiPlan7(); return; }
+  if(act==='add-recipe'){ addCustomRecipe(); return; }
+  if(act==='import-url'){ const u=$('#importUrl').value.trim(); if(u){ toast('已记录链接（演示版不抓取）'); $('#importUrl').value=''; } return; }
+  if(act==='add-shop-missing'){ addMissingToShop(d.id); return; }
+  if(act==='cook-now'){ cookNow(d.id); return; }
+}
+
+function addToDay(date, recipeId){
+  if(!state.plan[date]) state.plan[date]=[];
+  if(!state.plan[date].some(x=>x.recipeId===recipeId)) state.plan[date].push({recipeId});
+  state.queue = state.queue.filter(x=>x!==recipeId);
+  saveAll(); render(); toast('已排到 '+shortDate(date));
+}
+function toggleOut(date){
+  if(!state.plan[date]) state.plan[date]=[];
+  const hasOut = state.plan[date].some(x=>x.out);
+  if(hasOut){ state.plan[date] = state.plan[date].filter(x=>!x.out); }
+  else {
+    // 把当天菜谱往后推一天
+    const dishes = state.plan[date].filter(x=>x.recipeId);
+    state.plan[date] = [{out:true}];
+    const next = todayStr(1+Math.floor((new Date(date)-new Date(todayStr()))/86400000));
+    if(dishes.length){ if(!state.plan[next]) state.plan[next]=[]; state.plan[next].push(...dishes); }
+  }
+  saveAll(); render();
+}
+function genShopFromPlan(){
+  const names = [];
+  Object.values(state.plan).forEach(arr=>arr.forEach(it=>{ if(it.recipeId){ const r=recipeById(it.recipeId); if(r) r.ingredients.forEach(i=>names.push(i)); }}));
+  const agg = {};
+  names.forEach(i=>{ const k=i.name+'|'+i.unit; if(!agg[k]) agg[k]={name:i.name, qty:0, unit:i.unit, from:'计划', done:false}; agg[k].qty += i.qty; });
+  const existing = new Set(state.shopping.map(x=>x.name));
+  Object.values(agg).forEach(x=>{ if(!existing.has(x.name)) state.shopping.push(x); });
+  saveAll(); render(); toast('已从计划生成清单');
+}
+function moveShopToPantry(it){
+  const p = state.pantry.find(x=>x.name===it.name);
+  if(p){ p.qty += it.qty; } else { state.pantry.push({name:it.name, qty:it.qty, unit:it.unit, expire:''}); }
+}
+function openPantrySheet(){
+  $('#sheet').innerHTML = `
+    <button class="close" data-act="close-sheet">✕</button>
+    <h2>🧺 添加食材</h2>
+    <input id="pName" placeholder="食材名，如 番茄">
+    <div class="row" style="margin-top:6px">
+      <input id="pQty" placeholder="数量" type="number" value="1" style="flex:1">
+      <input id="pUnit" placeholder="单位，如 个/g/ml" value="个" style="flex:1">
+    </div>
+    <input id="pExpire" type="date" style="margin-top:6px">
+    <button class="btn" style="margin-top:10px" data-act="save-pantry">保存</button>
+  `;
+  $('#overlay').classList.add('show');
+  document.querySelector('[data-act="save-pantry"]').onclick = ()=>{
+    const name=$('#pName').value.trim(); if(!name){ toast('请填食材名'); return; }
+    state.pantry.push({name, qty:+$('#pQty').value||1, unit:$('#pUnit').value||'个', expire:$('#pExpire').value||''});
+    saveAll(); closeSheet(); render(); toast('已添加');
+  };
+}
+function addMissingToShop(id){
+  const r=recipeById(id); if(!r) return;
+  r.ingredients.forEach(i=>{
+    if(!state.pantry.some(p=>p.name===i.name) && !state.shopping.some(s=>s.name===i.name)){
+      state.shopping.push({name:i.name, qty:i.qty, unit:i.unit, from:r.name, done:false});
+    }
+  });
+  saveAll(); toast('缺的食材已加入清单'); render();
+}
+function cookNow(id){
+  const r=recipeById(id); if(!r) return;
+  r.ingredients.forEach(i=>{
+    const p=state.pantry.find(x=>x.name===i.name);
+    if(p){ p.qty = Math.max(0, (p.qty||0) - i.qty); if(p.qty===0) state.pantry = state.pantry.filter(x=>x!==p); }
+  });
+  saveAll(); closeSheet(); render(); toast('已扣减库存 🍳');
+}
+function aiPlan7(){
+  const start = new Date();
+  for(let i=0;i<7;i++){
+    const d = new Date(start); d.setDate(d.getDate()+i);
+    const key = d.toISOString().slice(0,10);
+    if(state.plan[key] && state.plan[key].length) continue;
+    const rec = recommendRecipes(20)[i % Math.min(5, recommendRecipes(20).length)];
+    if(rec) state.plan[key] = [{recipeId:rec.id}];
+  }
+  saveAll(); state.tab='plan'; render(); toast('已生成 7 天计划 ✨');
+}
+function addCustomRecipe(){
+  const name=$('#newName').value.trim(); if(!name){ toast('请填菜名'); return; }
+  const ingLines = $('#newIng').value.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{
+    const m = line.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*(\S+)$/);
+    return m ? {name:m[1], qty:+m[2], unit:m[3]} : {name:line, qty:1, unit:'份'};
+  });
+  const r = {
+    id:'c'+Date.now(), name, en:'', cuisine:$('#newCuisine').value, method:$('#newMethod').value,
+    img:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&q=60',
+    time:20, prep:5, cook:15, serves:2, ingredients: ingLines.length?ingLines:[{name:'主料',qty:1,unit:'份'}],
+    steps: $('#newSteps').value.split('\n').map(x=>x.trim()).filter(Boolean)
+  };
+  if(!r.steps.length) r.steps=['按家常做法烹饪即可。'];
+  state.custom.push(r); saveAll(); render(); toast('菜谱已保存 ✍️');
+}
+
+/* ================= 启动 ================= */
+document.querySelectorAll('#nav button').forEach(b=>{
+  b.onclick = ()=>{ state.tab = b.dataset.tab; render(); window.scrollTo(0,0); };
+});
+$('#overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeSheet(); });
+render();
+</script>
+</body>
+</html>
